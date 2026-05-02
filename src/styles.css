@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #0a0a0a;
+  --color-bg-elevated: #161616;
+  --color-bg-card: #1c1c1e;
+  --color-bg-row: #242426;
+  --color-border: #2c2c2e;
+  --color-fg: #f5f5f7;
+  --color-fg-muted: #98989f;
+  --color-fg-subtle: #6e6e73;
+  --color-accent: #0a84ff;
+  --color-accent-hover: #2a94ff;
+  --color-success: #30d158;
+  --color-warning: #ff9f0a;
+  --color-danger: #ff453a;
+  --color-pr: #ffd60a;
+
+  --radius-card: 16px;
+  --radius-row: 12px;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter",
+    system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    overscroll-behavior-y: none;
+  }
+
+  body {
+    /* Use safe areas inserts for iPad/iPhone PWA installs */
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    box-sizing: border-box;
+  }
+
+  /* No text selection in interactive UI by default; opt back in for inputs */
+  button,
+  [role="button"] {
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+
+  input,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  /* iPadOS safari zoom on input focus prevention */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+@layer components {
+  .card {
+    background: var(--color-bg-card);
+    border-radius: var(--radius-card);
+  }
+
+  .row {
+    background: var(--color-bg-row);
+    border-radius: var(--radius-row);
+  }
+
+  .tap-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .tap-target-lg {
+    min-height: 56px;
+    min-width: 56px;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  /* slide-up animation for the rest timer overlay */
+  .animate-slide-up {
+    animation: slide-up 250ms ease-out;
+  }
+
+  @keyframes slide-up {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  .animate-fade-in {
+    animation: fade-in 200ms ease-out;
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
