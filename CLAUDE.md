@@ -5,17 +5,25 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-npm install            # one-time
-npm run dev            # Vite dev server (PWA service worker disabled in dev)
-npm run build          # tsc -b && vite build — emits manifest + service worker
-npm run preview        # serve the production bundle (use this to test PWA install behavior)
-npm test               # vitest run
-npm run test:watch     # vitest in watch mode
-npm run typecheck      # tsc -b --noEmit
+npm install               # one-time
+npm run dev               # Vite dev server (PWA service worker disabled in dev)
+npm run build             # tsc -b && vite build — emits manifest + service worker
+npm run preview           # serve the production bundle (use this to test PWA install behavior)
+npm test                  # vitest run — unit + jsdom integration
+npm run test:watch        # vitest in watch mode
+npm run test:e2e          # playwright (requires `npm run test:e2e:install` once)
+npm run test:e2e:install  # downloads Chromium for Playwright
+npm run typecheck         # tsc -b --noEmit
 ```
 
 Run a single test file: `npx vitest run src/db/derived.test.ts`
 Run a single test name: `npx vitest run -t "best weight"`
+
+### Test layers
+
+- **Unit (`src/**/*.test.ts`)** — pure functions and the repository against `fake-indexeddb`. Each test gets a fresh `WorkoutsDB` via `setDb()`.
+- **Integration (`src/test/integration.test.tsx`)** — mounts the real `RouterProvider` in jsdom against a fresh DB, asserts no thrown errors and no `console.error`. Catches `useLiveQuery` / Dexie transaction bugs that pure-repo tests miss. Anything called inside a `useLiveQuery` querier must stay read-only — Dexie wraps the querier in a read-only transaction, and any write throws `Readwrite transaction in liveQuery context`.
+- **E2E (`tests/e2e/*.spec.ts`)** — Playwright runs `npm run build && npm run preview` and drives the iPad device profile through the happy path. Use this to verify gestures and the actual PWA install surface.
 
 ## Architecture
 

@@ -303,18 +303,19 @@ const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
 };
 
+// Read-only: returns the singleton row if one exists, otherwise the defaults.
+// Must NOT write — getSettings is called inside useLiveQuery, which Dexie wraps
+// in a read-only transaction. The row is created on the first updateSettings.
 export async function getSettings(): Promise<Settings> {
   const found = await getDb().settings.get('singleton');
-  if (found) return found;
-  await getDb().settings.put(DEFAULT_SETTINGS);
-  return DEFAULT_SETTINGS;
+  return found ?? DEFAULT_SETTINGS;
 }
 
 export async function updateSettings(
   patch: Partial<Omit<Settings, 'id'>>,
 ): Promise<Settings> {
   const current = await getSettings();
-  const next = { ...current, ...patch };
+  const next: Settings = { ...current, ...patch, id: 'singleton' };
   await getDb().settings.put(next);
   return next;
 }
